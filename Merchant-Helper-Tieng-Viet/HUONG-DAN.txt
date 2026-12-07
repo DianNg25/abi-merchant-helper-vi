@@ -1,0 +1,16 @@
+﻿MERCHANT HELPER TIẾNG VIỆT 3.3.0
+
+1. Giải nén toàn bộ gói ZIP.
+2. Mở thư mục giải nén và nhấp đúp Mo-Merchant-Tieng-Viet.cmd.
+3. Nếu app hiện tiếng Anh, chọn ENG trong mục ngôn ngữ của Cài đặt.
+   Bản Việt hóa dùng mục ENG để giữ tên vật phẩm và tên kiện hàng bằng tiếng Anh.
+
+Cần Windows 10 build 20348 trở lên hoặc Windows 11 và WebView2 Runtime.
+Giữ thư mục Merchant-Viet cạnh tệp .cmd. Bản này chạy cổng cục bộ 8877.
+Để tự đóng app, dùng nút đóng cửa sổ Merchant Helper.
+
+Mã nguồn gốc do neverh8me phát hành tại https://github.com/neverh8me/abi-merchant-helper.
+Dữ liệu pool Field Merchant trong bản này được gộp từ abibuilder.com/merchant và ABI Tracker (abi-tracker.azurewebsites.net/GameInfo/Merchant); dữ liệu mua thật cộng đồng vẫn tiếp tục điều chỉnh xác suất.
+Gói source/upstream-source.zip chứa mã nguồn dự án đã dùng để tham khảo.
+Các tệp giao diện đã chỉnh sửa có trong Merchant-Viet/ui.
+Xem LICENSE để biết điều khoản phân phối.
