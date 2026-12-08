@@ -55,10 +55,16 @@
   .merchant-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
   .merchant-toolbar label { min-width: 0; display: grid; gap: 4px; }
   .merchant-toolbar .select { width: 100%; max-width: 100%; }
-  @media (max-width: 450px) {
-    .merchant-toolbar { grid-template-columns: minmax(0, 1fr); }
-    .capture-actions { width: 100%; }
+  @media (max-width: 520px) {
+    .title-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+    .brand { min-width: 0; }
+    .brand h1 { font-size: 16px; }
+    .capture-actions { grid-column: 1 / -1; grid-row: 2; }
+    body.app .win-ctrls { grid-column: 2; grid-row: 1; margin: 0; }
     .toolbar { gap: 8px; }
+  }
+  @media (max-width: 360px) {
+    .merchant-toolbar { grid-template-columns: minmax(0, 1fr); }
   }
   canvas { width: 100%; display: block; background: var(--color-base-100); border-radius: var(--radius-box); }
   #screen { cursor: crosshair; }
@@ -238,6 +244,10 @@ if (window.__ABI_APP__ && !localStorage.getItem('abi-mh-imported')) {
 
 <div id="viewSetup" role="tabpanel" aria-labelledby="tabSetup" hidden>
   <div>
+    <section class="card card-border" id="appUpdates" hidden>
+      <h2 data-i18n="h.update"></h2>
+      <button type="button" id="btnCheckUpdate" class="btn btn-sm btn-neutral" data-i18n="btn.checkUpdate"></button>
+    </section>
     <section class="card card-border">
       <fieldset class="fieldset">
         <legend class="fieldset-legend" data-i18n="set.screen"></legend>

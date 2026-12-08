@@ -31,24 +31,30 @@ if [[ "$(git -C "$source" rev-parse HEAD)" != "$upstream_commit" ]]; then
 fi
 git -C "$source" diff --quiet HEAD -- . \
     ':(exclude)src-tauri/Cargo.toml' \
+    ':(exclude)src-tauri/Cargo.lock' \
+    ':(exclude)src-tauri/src/lib.rs' \
+    ':(exclude)src-tauri/tauri.conf.json' \
     ':(exclude)src-tauri/shell/index.html' \
-    ':(exclude)lib/daisyui/abi-theme.css' \
-    ':(exclude)src-tauri/src/lib.rs'
+    ':(exclude)lib/daisyui/abi-theme.css'
 
-window_patch="$repo/scripts/release/compact-window.patch"
-if git -C "$source" diff --quiet HEAD -- src-tauri/src/lib.rs; then
-    git -C "$source" apply "$window_patch"
-elif ! git -C "$source" diff --no-ext-diff --no-color HEAD -- src-tauri/src/lib.rs | cmp -s - "$window_patch"; then
-    printf 'Unexpected changes in %s/src-tauri/src/lib.rs\n' "$source" >&2
+desktop_patch="$repo/scripts/release/desktop.patch"
+desktop_files=(src-tauri/Cargo.lock src-tauri/Cargo.toml src-tauri/src/lib.rs src-tauri/tauri.conf.json)
+if git -C "$source" diff --quiet HEAD -- "${desktop_files[@]}"; then
+    git -C "$source" apply "$desktop_patch"
+elif ! git -C "$source" diff --no-ext-diff --no-color HEAD -- "${desktop_files[@]}" | cmp -s - "$desktop_patch"; then
+    printf 'Unexpected desktop changes in %s\n' "$source" >&2
     exit 1
 fi
 
-# Build only the desktop executable. It loads the localized UI from its adjacent ui directory.
-git -C "$source" show HEAD:src-tauri/Cargo.toml \
-    | sed 's/crate-type = \["staticlib", "cdylib", "rlib"\]/crate-type = ["rlib"]/' \
-    > "$source/src-tauri/Cargo.toml"
+export MERCHANT_UI_VERSION
+MERCHANT_UI_VERSION=$(python3 -c 'import json, sys; print(json.load(sys.stdin)["version"])' < "$repo/Merchant-Viet/ui/version.json")
+if [[ ! "$MERCHANT_UI_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-vi\.[0-9]+$ ]]; then
+    printf 'Invalid UI version: %s\n' "$MERCHANT_UI_VERSION" >&2
+    exit 1
+fi
 for asset in \
     'scripts/release/startup.html:src-tauri/shell/index.html' \
+    'scripts/release/release-update.rs:src-tauri/src/release_update.rs' \
     'Merchant-Viet/ui/lib/daisyui/abi-theme.css:lib/daisyui/abi-theme.css'; do
     input="$repo/${asset%%:*}"
     destination="$source/${asset#*:}"
@@ -102,6 +108,7 @@ PY
 
 makensis -WX -V2 -INPUTCHARSET UTF8 "-DOUTPUT_FILE=$package_dir/installer.exe" \
     "-DPAYLOAD=$payload" "-DREMOVE_PAYLOAD=$package_dir/remove-payload.nsh" \
+    "-DAPP_VERSION=$MERCHANT_UI_VERSION" "-DNUMERIC_VERSION=${MERCHANT_UI_VERSION/-vi./.}" \
     "$repo/scripts/release/installer.nsi"
 mv -- "$package_dir/installer.exe" "$output"
 printf '%s\n' "$output"

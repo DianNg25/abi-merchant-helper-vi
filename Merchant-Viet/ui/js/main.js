@@ -334,6 +334,12 @@ langSelect.onchange = () => {
 if (APP) {
   document.body.classList.add('app');
   const win = window.__TAURI__.window.getCurrentWindow();
+  $('appUpdates').hidden = false;
+  $('btnCheckUpdate').onclick = () => {
+    if (stream) stop();
+    mirrorUserData();
+    location.href = 'http://tauri.localhost/index.html?updates=1';
+  };
   $('winMin').onclick = () => {
     overlayWin?.close();
     win.minimize();
