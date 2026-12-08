@@ -79,6 +79,11 @@ function mapCargoAt(e) {
 }
 function assignSound(key) {
   if (!key || !lastResult) return;
+  const rec = cargo.get(key), sound = soundById(lastResult.soundId);
+  if (!soundOddsForCargo(sound, rec).length) {
+    report('warning', tr('card.conflict'));
+    return;
+  }
   if (lastKey && results.get(lastKey) === lastResult) results.delete(lastKey);
   results.set(key, lastResult);
   lastKey = key;

@@ -62,35 +62,36 @@ function itemsFor(sound, size, label) {
   return items.filter(it => sizeKey(it.size) === sizeKey(size));
 }
 
-// Probability of each item; if none of them occurs on the map, all are equal.
+// Use a uniform estimate only when the sound is not constrained by catalog data.
 // Order: reds first, then golds and so on; within a quality, by chance.
 function itemOdds(sound, size, label) {
   const priceW = label && label.priceW
     ? [...label.priceW.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0]))).map(([id, w]) => [String(id), w])
     : null;
+  const pool = poolLabel(label);
   const oddsKey = JSON.stringify([
     sound.id, sizeKey(size), includeBlue, profile,
-    poolLabel(label), label && (label.listPrice || label.price) || 0, priceW,
+    pool, label && (label.listPrice || label.price) || 0, priceW,
   ]);
   if (!oddsCache) oddsCache = new Map();
   if (oddsCache.has(oddsKey)) return oddsCache.get(oddsKey);
 
-  const list = itemsFor(sound, size, label);
-  let total = list.reduce((a, it) => a + weightOf(it, label), 0);
-  // no sound item fits the price, so the price or the sound was read wrong: go without the price
-  if (!total && label && label.priceW) {
-    const out = itemOdds(sound, size, { ...label, priceW: null });
-    oddsCache.set(oddsKey, out);
-    return out;
-  }
-  const uniform = !total;
-  if (uniform) total = list.length || 1;
+  const knownPool = !!pool && libPools.some(p => p.label === pool);
+  const constrained = !!priceW || knownPool || !!(size && profile && sound.lib);
+  const weighted = itemsFor(sound, size, label).map(it => {
+    const catalogItem = knownPool ? itemById.get(it.id) || it : it;
+    const weight = knownPool && !priceW && !catalogItem.wl ? 0 : weightOf(catalogItem, label);
+    return { it, weight };
+  });
+  // Exact price, label and profile constraints also rule out incompatible historical purchases.
+  const list = constrained ? weighted.filter(x => x.weight > 0) : weighted;
+  const total = list.reduce((sum, x) => sum + x.weight, 0);
   // Purchases with this sound of the same cargo label/price refine the odds (Dirichlet posterior mean).
   // Never mix expensive 470k/550k Rare cargo drops into cheap 70k Mystery cargo or vice versa.
   const seen = boughtCounts(sound.id, label);
-  const n = list.reduce((a, it) => a + (seen.get(it.id) || 0), 0);
-  const out = list.map(it => {
-    const prior = (uniform ? 1 : weightOf(it, label)) / total;
+  const n = list.reduce((a, { it }) => a + (seen.get(it.id) || 0), 0);
+  const out = list.map(({ it, weight }) => {
+    const prior = total ? weight / total : 1 / list.length;
     return { it, p: n ? (PRIOR_N * prior + (seen.get(it.id) || 0)) / (PRIOR_N + n) : prior };
   }).sort((a, b) => order(a.it.q) - order(b.it.q) || b.p - a.p);
   oddsCache.set(oddsKey, out);
@@ -149,21 +150,33 @@ function sizesOf(sound) {
   return SIZES.filter(sz => have.has(sz));
 }
 
+function redChance(list) {
+  return list.reduce((total, { it, p }) => total + (it.q === 'red' ? p : 0), 0);
+}
+
 function showResult(sound, score, second, size, label) {
-  const odds = qualityOdds(sound, size, label);
-  const red = odds.red || 0;
+  const list = itemOdds(sound, size, label);
+  const red = redChance(list);
   const color = redColor(red);
   ui.result.style.borderColor = color;
   ui.result.style.background = color + '1a';
+  if (!list.length) {
+    ui.result.innerHTML = `<div class="big muted">${esc(tr('card.conflict'))}</div>`;
+    document.title = tr('app');
+    return;
+  }
 
-  // red chance for every size: visible even if the cargo was not determined
-  const sizes = sizesOf(sound).map(sz => {
-    const r = qualityOdds(sound, sz, label).red || 0;
+  // Show percentages only for sizes supported by the current cargo data.
+  const sizes = sizesOf(sound).flatMap(sz => {
+    const candidates = itemOdds(sound, sz, label);
+    if (!candidates.length) return [];
+    const r = redChance(candidates);
     return `<span class="size${sz === sizeKey(size) ? ' on' : ''}" style="border-color:${redColor(r)}">${sz} <b style="color:${redColor(r)}">${pct(r)}</b></span>`;
   }).join('');
 
-  const alt = second && second.score > score - 0.05 && second.s.items.length
-    ? `<div class="muted" style="margin-top:10px">${esc(tr('card.alt', { name: soundName(second.s), p: pct(second.score), red: pct(qualityOdds(second.s, size, label).red || 0) }))}</div>`
+  const alternate = second?.s && second.score > score - SIZE_ALT_MARGIN ? itemOdds(second.s, size, label) : [];
+  const alt = alternate.length
+    ? `<div class="muted" style="margin-top:10px">${esc(tr('card.alt', { name: soundName(second.s), p: pct(second.score), red: pct(redChance(alternate)) }))}</div>`
     : '';
 
   const parts = [tr('card.sub', { name: soundName(sound), p: pct(score) })];
@@ -172,8 +185,8 @@ function showResult(sound, score, second, size, label) {
     <div class="sub">${esc(parts[0] + (size ? tr('card.cargo', { size: sizeKey(size) }) : ''))}${label && (label.mystery || label.category) ? `, ${esc(labelName(label))}` : ''}${label && label.price ? `, ${fmtPrice(label.price)}` : ''}</div>
     ${sizes ? `<div class="sizes">${sizes}</div>` : ''}
     ${chanceRow(red)}
-    ${label && label.price ? paybackRow(payback(itemOdds(sound, size, label), label.price)) : ''}
-    ${itemTiles(itemOdds(sound, size, label))}
+    ${label && label.price ? paybackRow(payback(list, label.price)) : ''}
+    ${itemTiles(list)}
     ${alt}`;
   document.title = tr('doc.title', { p: pct(red), app: tr('app') });
 }
@@ -213,13 +226,15 @@ function paybackRow(pb) {
   </div>`;
 }
 
-// What may drop from a cargo now: by its sound if one was heard, otherwise by label and price
+function soundOddsForCargo(sound, rec) {
+  return sound && rec ? itemOdds(sound, `${rec.w}x${rec.h}`, cargoInfo(rec)) : [];
+}
+
+// Use the catalog estimate when audio is missing or disagrees with the cargo.
 function cargoOdds(key, rec) {
   const r = results.get(key);
-  const sound = r && soundById(r.soundId);
-  if (sound) return itemOdds(sound, `${rec.w}x${rec.h}`, cargoInfo(rec));
-  const o = cargoRedOdds(rec);
-  return o ? o.items : [];
+  const list = soundOddsForCargo(r && soundById(r.soundId), rec);
+  return list.length ? list : cargoRedOdds(rec)?.items || [];
 }
 
 // The best buys on the map: cargo with a known price ranked by the expected profit, as many as may be bought
@@ -270,7 +285,7 @@ function checkAlerts(best) {
     const sig = `${key}|${rec.price}|${rec.label ? poolLabel(rec.label) : ''}`;
     if (alerted.has(sig)) continue;
     const list = cargoOdds(key, rec);
-    const red = list.reduce((a, x) => a + (x.it.q === 'red' ? x.p : 0), 0);
+    const red = redChance(list);
     if (!good.has(key) && red < ALERT_RED) continue;
     alerted.add(sig);
     const pb = payback(list, rec.price);

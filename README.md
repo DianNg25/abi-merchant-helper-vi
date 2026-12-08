@@ -1,10 +1,10 @@
 # ABI Merchant Helper tiếng Việt
 
-Gói Việt hóa 3.3.0-vi.4 cho Field Merchant trong *Arena Breakout: Infinite*. Giao diện, thư viện âm thanh và danh mục vật phẩm nằm trong [Merchant-Viet](Merchant-Viet). Công cụ cập nhật dữ liệu nằm trong [scripts](scripts).
+Gói Việt hóa 3.3.0-vi.5 cho Field Merchant trong *Arena Breakout: Infinite*. Giao diện, thư viện âm thanh và danh mục vật phẩm nằm trong [Merchant-Viet](Merchant-Viet). Công cụ cập nhật dữ liệu nằm trong [scripts](scripts).
 
 ## Chạy trên Windows
 
-Tải `Merchant-Helper-Tieng-Viet-3.3.0-vi.4-x64-Setup.exe` từ [GitHub Releases](https://github.com/DianNg25/abi-merchant-helper-vi/releases/latest) và chạy trên Windows x64 build 20348 trở lên có Microsoft Edge WebView2 Runtime. Sau khi cài, mở **ABI Merchant Helper VI** từ menu Start. Giao diện mặc định là tiếng Việt. Tên vật phẩm và kiện hàng vẫn hiển thị bằng tiếng Anh.
+Tải `Merchant-Helper-Tieng-Viet-3.3.0-vi.5-x64-Setup.exe` từ [GitHub Releases](https://github.com/DianNg25/abi-merchant-helper-vi/releases/latest) và chạy trên Windows x64 build 20348 trở lên có Microsoft Edge WebView2 Runtime. Sau khi cài, mở **ABI Merchant Helper VI** từ menu Start. Giao diện mặc định là tiếng Việt. Tên vật phẩm và kiện hàng vẫn hiển thị bằng tiếng Anh.
 
 Bộ cài chứa thư mục giao diện, thư viện và mã nguồn tương ứng trong `source.zip`. Bản Việt hóa giữ bước đồng bộ dữ liệu mua chung khi khởi động.
 
@@ -33,5 +33,5 @@ Gói Việt hóa giữ [giấy phép GPL v3 đi kèm](LICENSE). Giấy phép t�
 Cần Git, Python 3, Rust với target `x86_64-pc-windows-gnu`, MinGW-w64 x64 và NSIS. Script lấy mã nguồn upstream tại commit tương ứng với v3.3.0, dùng `Cargo.lock` của phiên bản đó và đóng gói giao diện hiện tại.
 
 ```sh
-scripts/release/build-windows.sh /tmp/Merchant-Helper-Tieng-Viet-3.3.0-vi.4-x64-Setup.exe
+scripts/release/build-windows.sh /tmp/Merchant-Helper-Tieng-Viet-3.3.0-vi.5-x64-Setup.exe
 ```

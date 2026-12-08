@@ -81,10 +81,10 @@ function drawMapInner() {
     }
 
     const r = results.get(key);
-    const sound = r && soundById(r.soundId);
+    const allOdds = soundOddsForCargo(r && soundById(r.soundId), rec);
     const revealed = rec.revealed && qById[rec.revealed];
     const label = rec.label;
-    if (!sound) {
+    if (!allOdds.length) {
       if (label && label.category && !revealed && !labelCanRed(label)) {
         // a category cargo whose pools hold no reds (Tools, Paper…): dimmed
         c.fillStyle = 'rgba(11,12,15,.6)';
@@ -141,12 +141,9 @@ function drawMapInner() {
       }
       continue;
     }
-    const size = sizeKey(`${rec.w}x${rec.h}`);
-    const info = cargoInfo(rec);
-    const red = qualityOdds(sound, size, info).red || 0;
+    const red = redChance(allOdds);
     // As in the game: the cell shows possible items with a picture, quality bar and chance; reds first.
     // If there is one item (or nearly certain), one big picture.
-    const allOdds = itemOdds(sound, size, info);
     const pb = rec.price ? payback(allOdds, rec.price) : null;
     const cands = allOdds.filter(x => x.p >= 0.02);
     const top = cands.slice().sort((a, b) => b.p - a.p)[0];
@@ -264,13 +261,10 @@ function showPopFor(key, x, y) {
   const pop = $('mapPop');
   if (!rec) { pop.hidden = true; return; }
   const r = results.get(key);
-  const sound = r && soundById(r.soundId);
+  const list = soundOddsForCargo(r && soundById(r.soundId), rec);
   let body;
-  if (sound) {
-    const info = cargoInfo(rec), size = `${rec.w}x${rec.h}`;
-    const red = qualityOdds(sound, size, info).red || 0;
-    const list = itemOdds(sound, size, info);
-    body = chanceRow(red) + (rec.price ? paybackRow(payback(list, rec.price)) : '') + itemTiles(list, 9);
+  if (list.length) {
+    body = chanceRow(redChance(list)) + (rec.price ? paybackRow(payback(list, rec.price)) : '') + itemTiles(list, 9);
   } else {
     const odds = cargoRedOdds(rec);
     body = odds ? chanceRow(odds.red) + (rec.price ? paybackRow(payback(odds.items, rec.price)) : '') + itemTiles(odds.items, 9)

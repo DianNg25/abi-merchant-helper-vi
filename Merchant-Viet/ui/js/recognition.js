@@ -88,20 +88,26 @@ function classify(win, onset) {
   const rec = key && cargo.get(key);
   const size = rec ? `${rec.w}x${rec.h}` : '';
   const label = cargoInfo(rec);
-  // The cargo size rules items out: if the best sound has no item of this size, a nearly as good sound
-  // that has one is taken instead (several groups sound alike)
+  // Prefer a nearby audio match only when it agrees with the known cargo data.
   let sound = best, sScore = score, second = ranked[1];
   if (size) {
-    const fits = s => s && (itemsFor(s, size, label).length > 0 || s.items.some(it => sizeKey(it.size) === sizeKey(size)));
+    const fits = s => s && itemOdds(s, size, label).length > 0;
     if (!fits(best)) {
       const alt = ranked.slice(1).find(r => r.score >= score - SIZE_ALT_MARGIN && r.score >= thr && fits(r.s));
       if (alt) { second = ranked[0]; sound = alt.s; sScore = alt.score; lastResult = { soundId: sound.id, score: sScore, t: lastResult.t }; }
     }
   }
-  lastResult.key = key;
+  const list = itemOdds(sound, size, label);
   showResult(sound, sScore, second, size, label);
-  const red = qualityOdds(sound, size, label).red || 0;
-  const pb = label && label.price ? payback(itemOdds(sound, size, label), label.price) : null;
+  if (!list.length) {
+    lastKey = null;
+    log(tr('card.conflict'));
+    drawMap();
+    return;
+  }
+  lastResult.key = key;
+  const red = redChance(list);
+  const pb = label && label.price ? payback(list, label.price) : null;
   if (ui.beep.checked) beep(red, pb);
 
   if (key) {
