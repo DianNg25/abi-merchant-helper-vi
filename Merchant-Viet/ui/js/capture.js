@@ -20,9 +20,24 @@ class Tap extends AudioWorkletProcessor {
 registerProcessor('tap', Tap);`;
 
 async function start() {
+  if (ui.start.disabled || stream) return;
+  ui.start.disabled = true;
+  try {
+    await startCapture();
+  } catch (error) {
+    if (stream) stop();
+    closeGameAudio();
+    closeScreen();
+    setStatus('status.captureFail', { msg: error.message });
+  } finally {
+    ui.start.disabled = !!stream;
+  }
+}
+
+async function startCapture() {
   beepCtx = beepCtx || new AudioContext(); // created during the click so the browser does not block the sound
   if (typeof Ocr !== 'undefined') Ocr.start().catch(() => {}); // text readers start in advance, in the background
-  if (APP || mode === 'overlay') openOverlay(); // the app's overlay is always on top; open from the click before any await
+  if (mode === 'overlay') openOverlay(); // preserve the click gesture for the overlay
   // The local server (start.bat) provides the game-only sound and the screen capture, no browser sharing.
   // Without it: browser screen sharing and all PC sound.
   gameWs = await connectGameAudio();
@@ -41,11 +56,11 @@ async function start() {
         });
     } catch (e) {
       closeGameAudio();
-      setStatus(tr('status.cancelled', { msg: e.message }));
+      setStatus('status.cancelled', { msg: e.message });
       return;
     }
     if (!gameWs && !stream.getAudioTracks().length) {
-      setStatus(tr('status.noAudio'));
+      setStatus('status.noAudio');
       stream.getTracks().forEach(t => t.stop());
       stream = null;
       return;
@@ -72,16 +87,16 @@ async function start() {
     // the same rate as the library, so the samples match exactly
     audioCtx = new AudioContext({ latencyHint: 'interactive', sampleRate: Ear.SAMPLE_RATE });
     const url = URL.createObjectURL(new Blob([WORKLET_SRC], { type: 'application/javascript' }));
-    await audioCtx.audioWorklet.addModule(url);
-    URL.revokeObjectURL(url);
+    try { await audioCtx.audioWorklet.addModule(url); }
+    finally { URL.revokeObjectURL(url); }
     srcNode = audioCtx.createMediaStreamSource(new MediaStream(stream.getAudioTracks()));
     workletNode = new AudioWorkletNode(audioCtx, 'tap', { numberOfOutputs: 0 });
     workletNode.port.onmessage = e => detector.push(e.data);
     srcNode.connect(workletNode);
-    setStatus(tr('status.listenAll', { rate: audioCtx.sampleRate }));
+    setStatus('status.listenAll', { rate: audioCtx.sampleRate });
   }
 
-  ui.start.disabled = true; ui.stop.disabled = false;
+  ui.stop.disabled = false;
   log(tr('log.started', { audio: tr(gameWs ? 'log.audioGame' : 'log.audioAll'), screen: tr(screenWs ? 'log.screenServer' : 'log.screenBrowser') }));
   resetScan();
 }
@@ -97,7 +112,7 @@ function wireGameAudio() {
   gameWs.onclose = () => {
     if (!stream) return;
     gameWs = null;
-    setStatus(tr('status.audioClosed'));
+    setStatus('status.audioClosed');
     setTimeout(reconnectAudio, RECONNECT_MS);
   };
 }
@@ -120,11 +135,16 @@ async function reconnectScreen() {
   startNativeScreen();
 }
 
+function captureSocket(path) {
+  const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return new WebSocket(protocol + '//' + location.host + path);
+}
+
 function connectGameAudio() {
   if (!/^https?:$/.test(location.protocol)) return Promise.resolve(null);
   return new Promise(resolve => {
     let ws;
-    try { ws = new WebSocket(`ws://${location.host}/audio`); } catch { resolve(null); return; }
+    try { ws = captureSocket('/audio'); } catch { resolve(null); return; }
     ws.binaryType = 'arraybuffer';
     const timer = setTimeout(() => { ws.close(); resolve(null); }, 1500);
     ws.onmessage = e => {
@@ -150,7 +170,7 @@ function closeGameAudio() {
 function connectScreen() {
   return new Promise(resolve => {
     let ws;
-    try { ws = new WebSocket(`ws://${location.host}/screen`); } catch { resolve(null); return; }
+    try { ws = captureSocket('/screen'); } catch { resolve(null); return; }
     ws.binaryType = 'arraybuffer';
     const timer = setTimeout(() => { ws.close(); resolve(null); }, 1500);
     ws.onopen = () => { clearTimeout(timer); resolve(ws); };
@@ -196,9 +216,9 @@ function closeScreen() {
 function showGameStatus(st) {
   gameStatus = st;
   if (!stream || !st) return;
-  if (st.state === 'game') setStatus(tr('status.game'));
-  else if (st.state === 'wait') setStatus(tr('status.wait'));
-  else if (st.state === 'error') setStatus(tr('status.error', { msg: st.message }));
+  if (st.state === 'game') setStatus('status.game');
+  else if (st.state === 'wait') setStatus('status.wait');
+  else if (st.state === 'error') setStatus('status.error', { msg: st.message });
 }
 
 function stop() {
@@ -215,6 +235,6 @@ function stop() {
   ui.video.srcObject = null;
   ui.start.disabled = false; ui.stop.disabled = true;
   setRecording(null);
-  setStatus(tr('status.stopped'));
+  setStatus('status.stopped');
   updateStage();
 }

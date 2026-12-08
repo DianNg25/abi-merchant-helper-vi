@@ -1,10 +1,12 @@
 # ABI Merchant Helper tiếng Việt
 
-Gói Việt hóa 3.3.0 cho Field Merchant trong *Arena Breakout: Infinite*. Giao diện, thư viện âm thanh và danh mục vật phẩm nằm trong [Merchant-Viet](Merchant-Viet). Công cụ cập nhật dữ liệu nằm trong [scripts](scripts).
+Gói Việt hóa 3.3.0-vi.1 cho Field Merchant trong *Arena Breakout: Infinite*. Giao diện, thư viện âm thanh và danh mục vật phẩm nằm trong [Merchant-Viet](Merchant-Viet). Công cụ cập nhật dữ liệu nằm trong [scripts](scripts).
 
 ## Chạy trên Windows
 
-Tải và giải nén toàn bộ kho. Mở `Mo-Merchant-Tieng-Viet.cmd` trên Windows 10 build 20348 trở lên hoặc Windows 11 có WebView2 Runtime. Nếu giao diện chưa hiện tiếng Việt, chọn **ENG** trong phần cài đặt ngôn ngữ. Tên vật phẩm và kiện hàng vẫn hiển thị bằng tiếng Anh.
+Tải `Merchant-Helper-Tieng-Viet-3.3.0-vi.1-x64-Setup.exe` từ [GitHub Releases](https://github.com/DianNg25/abi-merchant-helper-vi/releases/latest) và chạy trên Windows x64 build 20348 trở lên có Microsoft Edge WebView2 Runtime. Sau khi cài, mở **ABI Merchant Helper VI** từ menu Start. Giao diện mặc định là tiếng Việt. Tên vật phẩm và kiện hàng vẫn hiển thị bằng tiếng Anh.
+
+Bộ cài chứa thư mục giao diện, thư viện và mã nguồn tương ứng trong `source.zip`. Bản Việt hóa giữ bước đồng bộ dữ liệu mua chung khi khởi động và cập nhật ứng dụng bằng bộ cài Việt hóa.
 
 ## Kiểm tra giao diện trên Linux
 
@@ -18,4 +20,12 @@ Mở `http://127.0.0.1:8877/` trong trình duyệt để kiểm tra giao diện 
 
 ## Nguồn và giấy phép
 
-Gói Việt hóa giữ [giấy phép GPL v3 đi kèm](LICENSE). Giấy phép từ commit khởi tạo được lưu tại [LICENSE-MIT](LICENSE-MIT). Tệp `abi-merchant-helper.exe` trùng SHA-256 với tệp bên trong bộ cài [ABI Merchant Helper v3.3.0 của neverh8me](https://github.com/neverh8me/abi-merchant-helper/releases/tag/v3.3.0). Mã nguồn tương ứng có tại [thẻ v3.3.0](https://github.com/neverh8me/abi-merchant-helper/tree/v3.3.0). Các tệp giao diện Việt hóa nằm trong `Merchant-Viet/ui`.
+Gói Việt hóa giữ [giấy phép GPL v3 đi kèm](LICENSE). Giấy phép từ commit khởi tạo được lưu tại [LICENSE-MIT](LICENSE-MIT). Bộ cài Windows được biên dịch lại từ ABI Merchant Helper của neverh8me với màn hình khởi động tiếng Việt. [Mã nguồn gốc v3.3.0](https://github.com/neverh8me/abi-merchant-helper/tree/v3.3.0). Các tệp giao diện Việt hóa nằm trong `Merchant-Viet/ui`.
+
+## Tạo lại bộ cài Windows từ Linux
+
+Cần Git, Python 3, Rust với target `x86_64-pc-windows-gnu`, MinGW-w64 x64 và NSIS. Script lấy mã nguồn upstream tại commit tương ứng với v3.3.0, dùng `Cargo.lock` của phiên bản đó và đóng gói giao diện hiện tại.
+
+```sh
+scripts/release/build-windows.sh /tmp/Merchant-Helper-Tieng-Viet-3.3.0-vi.1-x64-Setup.exe
+```

@@ -16,29 +16,49 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: var(--fs-m)/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
-  header { padding: 14px 20px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  header h1 { margin: 0; font-size: var(--fs-l); }
-  header .state { color: var(--muted); }
-  header .spacer { flex: 1; align-self: stretch; }
+  .app-header { border-bottom: 1px solid var(--line); background: var(--panel); }
+  .title-row, .toolbar, main > [role="tabpanel"] { width: min(100%, 1440px); margin-inline: auto; }
+  .title-row, .toolbar { display: flex; align-items: center; gap: 12px; padding: 10px clamp(12px, 2.5vw, 28px); }
+  .title-row { flex-wrap: wrap; min-height: 52px; }
+  .brand { display: flex; flex: 1; min-width: 190px; align-items: center; gap: 10px; }
+  .brand img { width: 32px; height: 32px; flex: none; pointer-events: none; }
+  .brand h1 { margin: 0; font-size: var(--fs-l); line-height: 1.15; font-weight: 750; }
+  .version { color: var(--muted); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+  .toolbar { justify-content: space-between; flex-wrap: wrap; border-top: 1px solid var(--line); }
+  .toolbar .state { flex: 0 1 auto; max-width: 100%; color: var(--muted); overflow-wrap: anywhere; }
+  .toolbar .tab { font-weight: 650; }
+  .capture-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .capture-actions .primary { font-weight: 700; }
+  #viewSetup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 16px; padding: 20px clamp(12px, 2.5vw, 28px); }
   #viewSetup .fieldset { padding: 0; }
-  #viewSetup .label { white-space: normal; }
-  #viewSetup { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; padding: 16px 20px; }
-  @media (max-width: 960px) { #viewSetup { grid-template-columns: 1fr; } }
-  /* top: result on the left (stays in place when scrolling), map on the right in its own box */
-  .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 16px 20px 0; align-items: start; }
-  .top .result-col { position: sticky; top: 8px; }
-  .map-wrap { max-height: calc(100vh - 150px); overflow: auto; }
-  @media (max-width: 960px) { .top { grid-template-columns: 1fr; } .top .result-col { position: static; } }
-  section.card { background: var(--panel); padding: 16px; margin-bottom: 16px; display: block; }
-  section h2 { margin: 0 0 10px; font-size: var(--fs-m); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  #viewSetup .label { white-space: normal; line-height: 1.5; }
+  #viewSetup .row > label:has(select) { display: grid; align-content: start; gap: 4px; }
+  #viewSetup .row { align-items: baseline; }
+  #viewSetup select, #viewSetup .input { min-width: 0; max-width: 100%; }
+  #viewSetup details { min-width: 0; }
+  .top { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 16px; padding: 20px clamp(12px, 2.5vw, 28px) 0; align-items: start; }
+  .top .result-col { position: sticky; top: 12px; }
+  .map-wrap { max-height: calc(100vh - 224px); overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-field); background: var(--bg); }
+  @media (max-width: 850px) {
+    #viewSetup, .top { grid-template-columns: minmax(0, 1fr); }
+    .top .result-col { position: static; }
+    .map-wrap { max-height: 65vh; }
+  }
+  section.card { background: var(--panel); padding: 16px; margin-bottom: 16px; display: block; border-color: var(--line); min-width: 0; }
+  section h2 { margin: 0 0 12px; font-size: var(--fs-m); font-weight: 700; color: var(--text); }
+  .fieldset-legend { color: var(--text); font-size: var(--fs-m); }
   .select, .input { width: auto; }
   [hidden] { display: none !important; }
   label { color: var(--muted); }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
-  .merchant-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .merchant-toolbar label { min-width: 0; display: grid; gap: 2px; }
+  .merchant-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .merchant-toolbar label { min-width: 0; display: grid; gap: 4px; }
   .merchant-toolbar .select { width: 100%; max-width: 100%; }
-  @media (max-width: 600px) { .merchant-toolbar { grid-template-columns: 1fr; } }
+  @media (max-width: 450px) {
+    .merchant-toolbar { grid-template-columns: minmax(0, 1fr); }
+    .capture-actions { width: 100%; }
+    .toolbar { gap: 8px; }
+  }
   canvas { width: 100%; display: block; background: var(--color-base-100); border-radius: var(--radius-box); }
   #screen { cursor: crosshair; }
   :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
@@ -51,6 +71,7 @@
 
   /* Result */
   #result { border-radius: var(--radius-box); padding: 16px; background: var(--color-base-100); border: 1px solid var(--line); min-height: 150px; transition: border-color .15s, background .15s; }
+  #result:has(> .muted:only-child) { display: grid; place-items: center; text-align: center; background: var(--bg); padding: 12px; }
   #result .big { font-size: var(--fs-xl); font-weight: 800; line-height: 1.1; }
   .chance { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border: 1px solid; border-radius: var(--radius-box); margin: 12px 0; }
   .chance b { font-size: var(--fs-l); }
@@ -128,10 +149,9 @@
   /* In the app (its own window, no system frame): the header is the title bar */
   .win-ctrls { display: none; }
   body.app { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-  body.app header { flex: none; padding: 8px 8px 8px 20px; user-select: none; }
+  body.app header { flex: none; user-select: none; }
   body.app .scroll { flex: 1; overflow: auto; }
   body.app .win-ctrls { display: flex; gap: 2px; margin-left: 8px; }
-  body.app .map-wrap { max-height: calc(100vh - 210px); }
   #toasts { z-index: 20; }
   #toasts .alert { max-width: min(420px, calc(100vw - 24px)); }
   .ic { width: 16px; height: 16px; flex: none; pointer-events: none; }
@@ -155,23 +175,32 @@ if (window.__ABI_APP__ && !localStorage.getItem('abi-mh-imported')) {
 </script>
 </head>
 <body>
-<header data-tauri-drag-region>
-  <h1 data-i18n="app" data-tauri-drag-region>ABI: Merchant Helper</h1>
-  <button id="btnStart" type="button" class="btn btn-sm btn-primary primary" data-i18n="btn.start">Start catching</button>
-  <button type="button" class="btn btn-sm btn-neutral" id="btnStop" disabled data-i18n="btn.stop">Stop</button>
-  <span class="state" id="status" role="status" aria-live="polite" data-i18n="status.idle">Not running</span>
-  <span class="spacer" data-tauri-drag-region></span>
-  <button type="button" class="btn btn-sm btn-neutral" id="btnOverlay" hidden data-i18n="btn.overlay">Open overlay</button>
-  <a id="update" class="btn btn-info btn-outline btn-sm update" target="_blank" rel="noopener" hidden></a>
-  <div role="tablist" class="tabs tabs-box tabs-sm" id="views">
-    <button type="button" role="tab" class="tab" id="tabCatch" aria-controls="viewCatch" data-i18n="tab.catch"></button>
-    <button type="button" role="tab" class="tab" id="tabSetup" aria-controls="viewSetup" data-i18n="tab.setup"></button>
-  </div>
-  <button type="button" id="btnUpdates" class="btn btn-ghost btn-xs ver" hidden></button>
+<header class="app-header">
+  <div class="title-row" data-tauri-drag-region>
+    <div class="brand" data-tauri-drag-region>
+      <img src="merchant-helper.ico" alt="" width="32" height="32">
+      <div data-tauri-drag-region>
+        <h1 data-i18n="app" data-tauri-drag-region>ABI: Merchant Helper</h1>
+        <span id="appVersion" class="version" data-tauri-drag-region></span>
+      </div>
+    </div>
+    <div class="capture-actions">
+      <button id="btnStart" type="button" class="btn btn-sm btn-primary primary" data-i18n="btn.start"></button>
+      <button id="btnStop" type="button" class="btn btn-sm btn-neutral" disabled data-i18n="btn.stop"></button>
+      <button id="btnOverlay" type="button" class="btn btn-sm btn-neutral" hidden data-i18n="btn.overlay"></button>
+    </div>
   <div class="win-ctrls">
     <button type="button" class="btn btn-ghost btn-sm btn-square win-btn" id="winMin" data-i18n-title="win.min" data-i18n-aria="win.min"><i data-icon="win-min"></i></button>
     <button type="button" class="btn btn-ghost btn-sm btn-square win-btn" id="winMax" data-i18n-title="win.max" data-i18n-aria="win.max"><i data-icon="win-max"></i></button>
     <button type="button" class="btn btn-ghost btn-sm btn-square win-btn close" id="winClose" data-i18n-title="win.close" data-i18n-aria="win.close"><i data-icon="close"></i></button>
+  </div>
+  </div>
+  <div class="toolbar">
+  <div role="tablist" class="tabs tabs-box tabs-sm" id="views">
+    <button type="button" role="tab" class="tab" id="tabCatch" aria-controls="viewCatch" data-i18n="tab.catch"></button>
+    <button type="button" role="tab" class="tab" id="tabSetup" aria-controls="viewSetup" data-i18n="tab.setup"></button>
+  </div>
+    <span class="state" id="status" role="status" aria-live="polite"></span>
   </div>
 </header>
 <div class="scroll">
@@ -185,7 +214,8 @@ if (window.__ABI_APP__ && !localStorage.getItem('abi-mh-imported')) {
   </section>
 
   <section class="card card-border map-col">
-    <div class="merchant-toolbar" style="margin:8px 0">
+    <h2 data-i18n="h.map"></h2>
+    <div class="merchant-toolbar">
       <label for="mapProfile"><span data-i18n="opt.map"></span>
         <select class="select select-sm" id="mapProfile" hidden data-i18n-title="tip.profile"></select>
       </label>
@@ -226,7 +256,7 @@ if (window.__ABI_APP__ && !localStorage.getItem('abi-mh-imported')) {
           </details>
           <small id="scanCropNote" data-i18n="scan.cropped" hidden></small>
           <label><span data-i18n="opt.mode"></span> <select id="mode" class="select select-sm mode" data-i18n-title="mode.title"><option value="second" data-i18n="mode.second">Second screen</option><option value="overlay" data-i18n="mode.overlay">Overlay (one monitor)</option></select></label>
-          <label><span data-i18n="opt.uiLang"></span> <select id="lang" class="select select-sm lang" title="Мова · Language · Язык"><option value="uk">UA</option><option value="en">ENG</option><option value="ru">RU</option></select></label>
+          <label><span data-i18n="opt.uiLang"></span> <select id="lang" class="select select-sm lang"><option value="vi" lang="vi">Tiếng Việt</option><option value="uk" lang="uk">Українська</option><option value="ru" lang="ru">Русский</option></select></label>
         </div>
         <p class="label" data-i18n="set.screenHint"></p>
       </fieldset>

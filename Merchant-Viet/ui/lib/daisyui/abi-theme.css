@@ -1,19 +1,19 @@
-/* The daisyUI theme of ABI: Merchant Helper (dark, after YT Music). Used by the page and by the start screen. */
+/* The daisyUI theme of ABI: Merchant Helper (dark). Used by the page and by the start screen. */
 [data-theme="abi"] {
   color-scheme: dark;
-  --color-base-100: #050507;
-  --color-base-200: #111116;
-  --color-base-300: #1d1d24;
-  --color-base-content: #f5f5f7;
-  --abi-muted: #9a9aa6; /* secondary text; not a daisyUI token, used by the page and its canvases */
+  --color-base-100: #10141b;
+  --color-base-200: #191f29;
+  --color-base-300: #303b4a;
+  --color-base-content: #f0f2f7;
+  --abi-muted: #b0bbcb; /* secondary text; not a daisyUI token, used by the page and its canvases */
   --color-primary: #f0b429;
   --color-primary-content: #111111;
   --color-secondary: #3b82f6;
   --color-secondary-content: #ffffff;
   --color-accent: #ff2e4d;
   --color-accent-content: #ffffff;
-  --color-neutral: #2c2c36;
-  --color-neutral-content: #f5f5f7;
+  --color-neutral: #364152;
+  --color-neutral-content: #f0f2f7;
   --color-info: #93c5fd;
   --color-info-content: #111111;
   --color-success: #3ecf8e;

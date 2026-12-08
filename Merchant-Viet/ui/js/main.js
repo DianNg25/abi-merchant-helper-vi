@@ -204,7 +204,6 @@ async function openOverlay() {
     overlayParts = [];
     overlayWin = null;
     updateModeUi();
-    if (stream) stop();
   });
   log(tr('log.overlay'));
   updateModeUi();
@@ -220,7 +219,7 @@ modeSelect.value = mode;
 modeSelect.onchange = () => {
   mode = modeSelect.value;
   try { localStorage.setItem(MODE_KEY, JSON.stringify(mode)); } catch {}
-  if (mode !== 'overlay' && overlayWin && !(APP && stream)) overlayWin.close();
+  if (mode !== 'overlay') overlayWin?.close();
   if (mode === 'overlay' && stream) openOverlay(); // the change itself is a click, so the window may open
   updateModeUi();
 };
@@ -318,28 +317,26 @@ const langSelect = $('lang');
 langSelect.value = I18n.lang;
 langSelect.onchange = () => {
   I18n.setLang(langSelect.value);
-  if (stream) showGameStatus(gameStatus);
-  syncLabels(); renderProfiles(); renderSounds(); updateStage(); drawMap(); renderUpdate();
+  renderStatus();
+  if (overlayWin) {
+    overlayWin.document.documentElement.lang = I18n.lang;
+    I18n.apply(overlayWin.document);
+  }
+  syncLabels(); renderProfiles(); renderSounds(); updateStage(); drawMap();
 };
 
-// Upstream auto-update check is disabled in the Vietnamese build so upstream releases do not overwrite it.
-const UPDATE_SCREEN = 'http://tauri.localhost/index.html?menu=1';
-let latestRelease = null;
-async function checkUpdate() {}
-function renderUpdate() {}
-
-// The app window: the title bar buttons, and the version that opens the update screen
+// Window controls are provided by Tauri in the desktop app.
 if (APP) {
   document.body.classList.add('app');
   const win = window.__TAURI__.window.getCurrentWindow();
   $('winMin').onclick = () => { if (stream) stop(); win.minimize(); };
   $('winMax').onclick = () => win.toggleMaximize();
   $('winClose').onclick = () => { if (stream) stop(); win.close(); };
-  const b = $('btnUpdates');
-  b.hidden = false;
-  b.onclick = () => { location.href = UPDATE_SCREEN; };
-  fetch('version.json', { cache: 'no-cache' }).then(r => r.json()).then(v => { b.textContent = 'v' + v.version; }).catch(() => {});
 }
+fetch('version.json', { cache: 'no-cache' })
+  .then(response => response.ok ? response.json() : null)
+  .then(meta => { if (meta?.version) $('appVersion').textContent = 'v' + meta.version; })
+  .catch(() => {});
 // Two views: Catch (at the merchant) and Setup (everything else)
 const VIEW_KEY = 'abi-mh-view-v1';
 const VIEWS = [['tabCatch', 'viewCatch'], ['tabSetup', 'viewSetup']];
@@ -373,6 +370,7 @@ showView(VIEWS.some(([, v]) => v === loadJson(VIEW_KEY, '')) ? loadJson(VIEW_KEY
 
 hydrateIcons();
 I18n.apply();
+renderStatus();
 syncLabels();
 renderProfiles();
 renderSounds();

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi" data-theme="abi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABI Merchant Helper</title>
+<link rel="stylesheet" href="daisyui.css">
+<link rel="stylesheet" href="abi-theme.css">
+<style>
+  body { min-height: 100vh; margin: 0; display: grid; grid-template-rows: auto 1fr; background: #10141b; color: #f0f2f7; font: 15px "Segoe UI", system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 6px; padding: 8px 12px 8px 20px; border-bottom: 1px solid #252e3a; }
+  header strong { flex: 1; }
+  header button { font-size: 18px; }
+  main { display: grid; place-items: center; padding: 24px; }
+  section { max-width: 490px; width: 100%; border: 1px solid #303b4a; border-radius: 16px; background: #191f29; padding: 24px; }
+  progress { width: 100%; margin: 14px 0 0; }
+  #open { margin-top: 12px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header data-tauri-drag-region>
+  <strong data-tauri-drag-region>ABI Merchant Helper</strong>
+  <button type="button" id="min" class="btn btn-ghost btn-sm btn-square" aria-label="Thu nhỏ">−</button>
+  <button type="button" id="max" class="btn btn-ghost btn-sm btn-square" aria-label="Phóng to hoặc khôi phục">□</button>
+  <button type="button" id="close" class="btn btn-ghost btn-sm btn-square" aria-label="Đóng">×</button>
+</header>
+<main>
+  <section aria-labelledby="title">
+    <h1 id="title" class="card-title">Đang mở Merchant Helper</h1>
+    <p id="status" role="status">Đang kiểm tra máy chủ cục bộ…</p>
+    <progress id="progress" class="progress progress-primary" aria-label="Đang khởi động"></progress>
+    <button id="open" type="button" class="btn btn-sm btn-primary" hidden>Mở ứng dụng</button>
+  </section>
+</main>
+<script>
+const element = id => document.getElementById(id);
+const { invoke } = window.__TAURI__.core;
+const appWindow = window.__TAURI__.window.getCurrentWindow();
+element('min').onclick = () => appWindow.minimize();
+element('max').onclick = () => appWindow.toggleMaximize();
+element('close').onclick = () => appWindow.close();
+
+async function launch() {
+  const app = await invoke('app_info');
+  if (app.error) {
+    element('status').textContent = 'Không thể mở cổng cục bộ: ' + app.error;
+    element('progress').hidden = true;
+    return;
+  }
+
+  const open = () => location.replace(app.url);
+  element('open').onclick = open;
+  element('open').hidden = false;
+  element('status').textContent = 'Đang đồng bộ dữ liệu mua chung…';
+  try { await invoke('sync_base'); }
+  catch (error) { console.warn('Không thể đồng bộ dữ liệu mua chung', error); }
+  open();
+}
+
+launch().catch(error => {
+  element('status').textContent = 'Không thể khởi động: ' + error;
+  element('progress').hidden = true;
+});
+</script>
+</body>
+</html>

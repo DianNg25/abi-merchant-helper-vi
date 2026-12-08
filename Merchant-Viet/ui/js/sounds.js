@@ -130,7 +130,7 @@ function renderSounds() {
       e.preventDefault();
       if (act === 'rec') {
         if (recordingId === s.id) return setRecording(null);
-        if (!stream) return setStatus(tr('status.startFirst'));
+        if (!stream) return setStatus('status.startFirst');
         setRecording(s.id);
       } else if (act === 'rename') {
         const n = prompt(tr('prompt.rename'), soundName(s));
@@ -213,17 +213,17 @@ function applyLibrary(lib) {
 
 async function importLibrary(files, cacheSig = '') {
   const ctx = new OfflineAudioContext(1, 1, Ear.SAMPLE_RATE);
-  setStatus(tr('status.importing'));
+  setStatus('status.importing');
   try {
-    const lib = await Library.load(files, ctx, (i, n) => setStatus(tr('status.importingN', { i, n })));
+    const lib = await Library.load(files, ctx, (i, n) => setStatus('status.importingN', { i, n }));
     if (cacheSig) Library.cacheSet(cacheSig, lib).catch(() => {});
     applyLibrary(lib);
     log(tr('log.libDone', { s: lib.sounds.length, i: lib.sounds.reduce((a, s) => a + s.items.length, 0) }));
-    setStatus(tr(stream ? 'status.listening' : 'status.libDone'));
+    setStatus(stream ? 'status.listening' : 'status.libDone');
     return true;
   } catch (e) {
     report('error', tr('log.libFail', { msg: e.message }));
-    setStatus(tr('status.importFail'));
+    setStatus('status.importFail');
     return false;
   }
 }
@@ -246,7 +246,7 @@ async function autoLoadLibrary() {
     if (cached) {
       applyLibrary(cached);
       log(tr('log.libDone', { s: cached.sounds.length, i: cached.sounds.reduce((a, s) => a + s.items.length, 0) }));
-      setStatus(tr(stream ? 'status.listening' : 'status.libDone'));
+      setStatus(stream ? 'status.listening' : 'status.libDone');
       return;
     }
     const groups = JSON.parse(groupsText);

@@ -39,6 +39,8 @@ const I18n = (() => {
       'help.6': 'Краснухи бувають переважно в Mystery Cargo, але й у рідкісних категорійних вантажах (Rare Collectibles, Rare Medical Supplies, Uncommon Military Items…). Вантажі, де червоних не буває (Tools, Paper…), на схемі притушені.',
       'help.7': '<b>Купив?</b> Схема лишається як була. Натисни <b>Шукати заново</b> і прогорни список ще раз.',
       'help.note': 'Усе зберігається на цьому ПК. Через «Експорт» базу можна передати друзям.',
+      'h.map': 'Мапа вантажів',
+      'status.captureFail': 'Не вдалося запустити захоплення: {msg}',
       'status.cancelled': 'Скасовано: {msg}',
       'status.noAudio': 'Немає звуку гри: захоплення програми не відповіло. Перезапусти ABI: Merchant Helper.',
       'status.audioClosed': 'Звʼязок зі звуком гри обірвався, перепідключаюсь… (якщо довго — перезапусти ABI: Merchant Helper)',
@@ -86,7 +88,7 @@ const I18n = (() => {
       'confirm.delSamples': 'Видалити всі свої зразки цього звуку?', 'confirm.clear': 'Видалити всі звуки й предмети?',
       'q.red': 'Червоний', 'q.gold': 'Золотий', 'q.purple': 'Фіолетовий', 'q.blue': 'Синій', 'q.green': 'Зелений', 'q.white': 'Білий',
     },
-    en: {
+    vi: {
       'opt.mapMode': 'Bản đồ và chế độ',
       'opt.map': 'Bản đồ', 'opt.difficulty': 'Độ khó', 'opt.chooseMapFirst': 'Chọn bản đồ trước', 'opt.chooseDifficulty': 'Chọn độ khó',
       'difficulty.Lockdown': 'Lockdown', 'difficulty.Forbidden': 'Forbidden', 'difficulty.Normal': 'Normal',
@@ -129,6 +131,8 @@ const I18n = (() => {
       'help.6': "Đồ đỏ chủ yếu có trong Mystery Cargo và một số kiện như Rare Collectibles, Rare Medical Supplies hoặc Uncommon Military Items. Những kiện như Tools và Paper hiện mờ trên sơ đồ.",
       'help.7': "<b>Vừa mua kiện?</b> Bấm <b>Quét lại</b> rồi cuộn lại từ đầu đến cuối.",
       'help.note': "Dùng nút “Xuất” để lưu một bản dữ liệu.",
+      'h.map': 'Sơ đồ kiện hàng',
+      'status.captureFail': "Không thể bắt đầu nhận diện: {msg}",
       'status.cancelled': "Đã hủy: {msg}",
       'status.noAudio': "Không nhận được tiếng game. Hãy khởi động lại ABI: Merchant Helper.",
       'status.audioClosed': "Mất tiếng game, đang kết nối lại… Nếu chờ lâu, hãy khởi động lại app.",
@@ -212,6 +216,8 @@ const I18n = (() => {
       'help.6': 'Красные бывают в основном в Mystery Cargo, но и в редких категорийных грузах (Rare Collectibles, Rare Medical Supplies, Uncommon Military Items…). Грузы, где красных не бывает (Tools, Paper…), на схеме приглушены.',
       'help.7': '<b>Купил?</b> Схема остаётся как была. Нажми <b>Искать заново</b> и пролистай список ещё раз.',
       'help.note': 'Всё хранится на этом ПК. Через «Экспорт» базу можно передать друзьям.',
+      'h.map': 'Карта грузов',
+      'status.captureFail': 'Не удалось запустить захват: {msg}',
       'status.cancelled': 'Отменено: {msg}',
       'status.noAudio': 'Нет звука игры: захват программы не ответил. Перезапусти ABI: Merchant Helper.',
       'status.audioClosed': 'Связь со звуком игры оборвалась, переподключаюсь… (если долго — перезапусти ABI: Merchant Helper)',
@@ -260,7 +266,7 @@ const I18n = (() => {
       'q.red': 'Красный', 'q.gold': 'Золотой', 'q.purple': 'Фиолетовый', 'q.blue': 'Синий', 'q.green': 'Зелёный', 'q.white': 'Белый',
     },
   };
-  const LOCALE = { uk: 'uk-UA', en: 'en-US', ru: 'ru-RU' };
+  const LOCALE = { uk: 'uk-UA', vi: 'vi-VN', ru: 'ru-RU' };
   // the app was called abi-ear and ABI Kaluvan before: saved settings, sounds and purchases move to the new keys once
   try {
     for (const k of Object.keys(localStorage)) {
@@ -271,9 +277,11 @@ const I18n = (() => {
     }
   } catch {}
   const KEY = 'abi-mh-lang-v1';
-  let lang = 'en';
-  try { lang = JSON.parse(localStorage.getItem(KEY)) || 'en'; } catch {}
-  if (!DICT[lang]) lang = 'en';
+  let lang = 'vi';
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (Object.hasOwn(DICT, saved)) lang = saved;
+  } catch {}
 
   function t(key, vars) {
     let s = DICT[lang][key] ?? DICT.uk[key] ?? key;
@@ -292,7 +300,7 @@ const I18n = (() => {
   }
 
   function setLang(l) {
-    if (!DICT[l]) return;
+    if (!Object.hasOwn(DICT, l)) return;
     lang = l;
     try { localStorage.setItem(KEY, JSON.stringify(l)); } catch {}
     apply();
