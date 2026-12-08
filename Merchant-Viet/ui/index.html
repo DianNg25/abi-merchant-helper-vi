@@ -18,10 +18,10 @@
   body { margin: 0; background: var(--bg); color: var(--text); font: var(--fs-m)/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
   .app-header { border-bottom: 1px solid var(--line); background: var(--panel); }
   .title-row, .toolbar, main > [role="tabpanel"] { width: min(100%, 1440px); margin-inline: auto; }
-  .title-row, .toolbar { display: flex; align-items: center; gap: 12px; padding: 10px clamp(12px, 2.5vw, 28px); }
-  .title-row { flex-wrap: wrap; min-height: 52px; }
+  .title-row, .toolbar { display: flex; align-items: center; gap: 8px; padding: 6px clamp(10px, 2vw, 22px); }
+  .title-row { flex-wrap: wrap; min-height: 46px; }
   .brand { display: flex; flex: 1; min-width: 190px; align-items: center; gap: 10px; }
-  .brand img { width: 32px; height: 32px; flex: none; pointer-events: none; }
+  .brand img { width: 28px; height: 28px; flex: none; pointer-events: none; }
   .brand h1 { margin: 0; font-size: var(--fs-l); line-height: 1.15; font-weight: 750; }
   .version { color: var(--muted); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
   .toolbar { justify-content: space-between; flex-wrap: wrap; border-top: 1px solid var(--line); }
@@ -29,23 +29,24 @@
   .toolbar .tab { font-weight: 650; }
   .capture-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .capture-actions .primary { font-weight: 700; }
-  #viewSetup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 16px; padding: 20px clamp(12px, 2.5vw, 28px); }
+  #viewSetup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 12px; padding: 12px clamp(10px, 2vw, 22px); }
   #viewSetup .fieldset { padding: 0; }
   #viewSetup .label { white-space: normal; line-height: 1.5; }
   #viewSetup .row > label:has(select) { display: grid; align-content: start; gap: 4px; }
   #viewSetup .row { align-items: baseline; }
   #viewSetup select, #viewSetup .input { min-width: 0; max-width: 100%; }
   #viewSetup details { min-width: 0; }
-  .top { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 16px; padding: 20px clamp(12px, 2.5vw, 28px) 0; align-items: start; }
-  .top .result-col { position: sticky; top: 12px; }
-  .map-wrap { max-height: calc(100vh - 224px); overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-field); background: var(--bg); }
-  @media (max-width: 850px) {
-    #viewSetup, .top { grid-template-columns: minmax(0, 1fr); }
+  .top { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 12px; padding: 12px clamp(10px, 2vw, 22px) 0; align-items: start; }
+  .top .result-col { position: sticky; top: 8px; }
+  .map-wrap { max-height: max(120px, calc(100vh - 224px)); overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-field); background: var(--bg); }
+  @media (max-width: 850px) { #viewSetup { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 700px) {
+    .top { grid-template-columns: minmax(0, 1fr); }
     .top .result-col { position: static; }
     .map-wrap { max-height: 65vh; }
   }
-  section.card { background: var(--panel); padding: 16px; margin-bottom: 16px; display: block; border-color: var(--line); min-width: 0; }
-  section h2 { margin: 0 0 12px; font-size: var(--fs-m); font-weight: 700; color: var(--text); }
+  section.card { background: var(--panel); padding: 12px; margin-bottom: 12px; display: block; border-color: var(--line); min-width: 0; }
+  section h2 { margin: 0 0 8px; font-size: var(--fs-m); font-weight: 700; color: var(--text); }
   .fieldset-legend { color: var(--text); font-size: var(--fs-m); }
   .select, .input { width: auto; }
   [hidden] { display: none !important; }
@@ -70,7 +71,7 @@
   #log { max-height: 180px; overflow: auto; font-size: var(--fs-s); color: var(--muted); font-variant-numeric: tabular-nums; }
 
   /* Result */
-  #result { border-radius: var(--radius-box); padding: 16px; background: var(--color-base-100); border: 1px solid var(--line); min-height: 150px; transition: border-color .15s, background .15s; }
+  #result { border-radius: var(--radius-box); padding: 12px; background: var(--color-base-100); border: 1px solid var(--line); min-height: 96px; transition: border-color .15s, background .15s; }
   #result:has(> .muted:only-child) { display: grid; place-items: center; text-align: center; background: var(--bg); padding: 12px; }
   #result .big { font-size: var(--fs-xl); font-weight: 800; line-height: 1.1; }
   .chance { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border: 1px solid; border-radius: var(--radius-box); margin: 12px 0; }

@@ -19,9 +19,9 @@ const I18n = (() => {
       'opt.alert': 'Сигнал на вигідний вантаж', 'opt.gameLang': 'Мова гри', 'gameLang.auto': 'авто', 'log.gameLang': 'Мова гри визначена: {lang}', 'session.title': 'Ця сесія', 'session.reset': 'Скинути', 'session.none': 'Покупок ще немає. Купи вантаж під час ловлі — він зʼявиться тут.', 'session.line': 'Куплено {n} за {spent} · червоних: {red} · вартість ~{value}', 'session.last': 'Остання: {item}', 'log.alert': 'Вигідний вантаж: {cargo} — червоний {red}, окупність {diff}',
       'best.title': 'Найкращі покупки (до {n})', 'opt.buys': 'Покупок за рейд', 'opt.value': 'Рахувати вартість за', 'value.market': 'ринкова', 'value.trader': 'здача торговцю',
 
-      'mode.title': 'Як показувати результат: на другому моніторі чи вікном поверх гри', 'mode.second': 'Другий екран', 'mode.overlay': 'Оверлей (1 монітор)', 'btn.overlay': 'Відкрити оверлей',
+      'mode.title': 'Як показувати результат: на другому моніторі чи вікном поверх гри', 'mode.second': 'Другий екран', 'mode.overlay': 'Оверлей (1 монітор)', 'btn.overlay': 'Відкрити оверлей', 'btn.overlayClose': 'Закрити оверлей',
       'overlay.here': 'Результат і схема — у вікні оверлея поверх гри.', 'log.overlay': 'Оверлей відкрито: перетягни його на ліву половину екрана (праву, з торговцем, програма сканує).', 'log.noPip': 'Не вдалося відкрити вікно поверх гри.',
-      'help.8': 'Після «Почати ловлю» результат і схема відкриваються в маленькому вікні поверх гри. Перетягни його на ліву половину екрана.',
+      'help.8': 'Щоб бачити результат поверх гри, вибери режим оверлею та натисни «Відкрити оверлей». Перетягни вікно на ліву половину екрана.',
 
       'map.hint': 'Наведи мишку на вантаж на схемі, щоб побачити подробиці. Клік призначає йому останній звук, правий клік очищає.',
       'h.level': 'Рівень звуку', 'lbl.sens': 'Найтихіший звук', 'lbl.thr': 'Впевненість для показу', 'lbl.beep': 'Сигнал', 'unit.db': 'дБ',
@@ -111,14 +111,14 @@ const I18n = (() => {
       'opt.alert': "Báo khi gặp kiện đáng mua", 'opt.gameLang': "Ngôn ngữ trong game", 'gameLang.auto': "Tự động", 'log.gameLang': "Đã nhận diện ngôn ngữ game: {lang}", 'session.title': "Phiên này", 'session.reset': "Đặt lại", 'session.none': "Chưa mua kiện nào. Kiện mua trong lúc nhận diện sẽ hiện ở đây.", 'session.line': "Đã mua {n} kiện với {spent} · đồ đỏ: {red} · trị giá ~{value}", 'session.last': "Món gần nhất: {item}", 'log.alert': "Kiện đáng mua: {cargo}, đồ đỏ {red}, chênh lệch {diff}",
       'best.title': "Kiện đáng mua nhất (tối đa {n})", 'opt.buys': "Số lượt mua mỗi trận", 'opt.value': "Tính giá trị vật phẩm theo", 'value.market': "Giá chợ", 'value.trader': "Giá bán cho thương nhân",
 
-      'mode.title': "Nơi hiện kết quả: màn hình phụ hoặc cửa sổ nổi trên game", 'mode.second': "Màn hình phụ", 'mode.overlay': "Cửa sổ nổi (một màn hình)", 'btn.overlay': "Mở cửa sổ nổi",
+      'mode.title': "Nơi hiện kết quả: màn hình phụ hoặc cửa sổ nổi trên game", 'mode.second': "Màn hình phụ", 'mode.overlay': "Cửa sổ nổi (một màn hình)", 'btn.overlay': "Mở cửa sổ nổi", 'btn.overlayClose': "Đóng cửa sổ nổi",
       'overlay.here': "Kết quả và sơ đồ nằm trong cửa sổ nổi trên game.", 'log.overlay': "Đã mở cửa sổ nổi. Kéo nó sang nửa trái để app quét quầy hàng ở nửa phải.", 'log.noPip': "Không mở được cửa sổ nổi trên game.",
-      'help.8': "Sau khi bấm nhận diện, kết quả và sơ đồ sẽ mở trong cửa sổ nổi trên game. Kéo cửa sổ sang nửa trái màn hình.",
+      'help.8': "Muốn xem kết quả trên game, chọn chế độ Cửa sổ nổi rồi bấm Mở cửa sổ nổi. Kéo cửa sổ sang nửa trái màn hình.",
 
       'map.hint': "Rê chuột lên kiện để xem chi tiết. Bấm để gán tiếng vừa nghe, bấm chuột phải để bỏ gán.",
       'h.level': "Mức âm thanh", 'lbl.sens': "Âm lượng tối thiểu để nhận diện", 'lbl.thr': "Độ khớp tối thiểu để hiện kết quả", 'lbl.beep': "Âm báo", 'unit.db': 'dB',
-      'tab.catch': "Nhận diện", 'tab.setup': "Cài đặt", 'opt.mode': "Hiển thị trên", 'opt.uiLang': "Ngôn ngữ ứng dụng", 'set.screen': "Màn hình", 'set.screenHint': "Dùng màn hình phụ hoặc mở cửa sổ nhỏ hiển thị kết quả và sơ đồ trên game.", 'set.merchant': "Thương nhân", 'set.merchantHint': "Chọn cách tính khả năng hoàn vốn và ngôn ngữ để đọc giao diện game.", 'set.soundHint': "Hạ ngưỡng âm lượng sẽ thu được tiếng nhỏ hơn nhưng dễ lẫn tạp âm. Tăng độ khớp tối thiểu sẽ lọc bớt kết quả.", 'h.log': "Nhật ký", 'h.sounds': "Âm thanh", 'btn.lib': "Nạp âm thanh từ thư mục",
-      'tip.profile': "Bản đồ và chế độ ảnh hưởng đến tỷ lệ", 'opt.allMaps': "Tất cả bản đồ (trung bình)",
+      'tab.catch': "Nhận diện", 'tab.setup': "Cài đặt", 'opt.mode': "Hiển thị trên", 'opt.uiLang': "Ngôn ngữ ứng dụng", 'set.screen': "Màn hình", 'set.screenHint': "Để hiện kết quả trên game, chọn Cửa sổ nổi rồi bấm Mở cửa sổ nổi. Thu nhỏ cửa sổ chính vẫn tiếp tục nhận diện.", 'set.merchant': "Thương nhân", 'set.merchantHint': "Chọn cách tính khả năng hoàn vốn và ngôn ngữ để đọc giao diện game.", 'set.soundHint': "Hạ ngưỡng âm lượng sẽ thu được tiếng nhỏ hơn nhưng dễ lẫn tạp âm. Tăng độ khớp tối thiểu sẽ lọc bớt kết quả.", 'h.log': "Nhật ký", 'h.sounds': "Âm thanh", 'btn.lib': "Nạp âm thanh từ thư mục",
+      'tip.profile': "Bản đồ và chế độ ảnh hưởng đến tỷ lệ", 'opt.allMaps': "Tất cả bản đồ",
       'lbl.blue': "Tính cả vật phẩm xanh dương", 'tip.blue': "Danh mục ABI Builder có vật phẩm xanh dương, dù chúng không xuất hiện tại quầy trong game.",
       'ph.newName': "Tên âm thanh, ví dụ Glass", 'btn.add': "Thêm",
       'btn.export': "Xuất", 'btn.import': "Nhập", 'btn.clear': "Xóa tất cả",
@@ -196,9 +196,9 @@ const I18n = (() => {
       'opt.alert': 'Сигнал на выгодный груз', 'opt.gameLang': 'Язык игры', 'gameLang.auto': 'авто', 'log.gameLang': 'Язык игры определён: {lang}', 'session.title': 'Эта сессия', 'session.reset': 'Сбросить', 'session.none': 'Покупок пока нет. Купи груз во время ловли — он появится здесь.', 'session.line': 'Куплено {n} за {spent} · красных: {red} · стоимость ~{value}', 'session.last': 'Последняя: {item}', 'log.alert': 'Выгодный груз: {cargo} — красный {red}, окупаемость {diff}',
       'best.title': 'Лучшие покупки (до {n})', 'opt.buys': 'Покупок за рейд', 'opt.value': 'Считать стоимость по', 'value.market': 'рыночная', 'value.trader': 'сдача торговцу',
 
-      'mode.title': 'Как показывать результат: на втором мониторе или окном поверх игры', 'mode.second': 'Второй экран', 'mode.overlay': 'Оверлей (1 монитор)', 'btn.overlay': 'Открыть оверлей',
+      'mode.title': 'Как показывать результат: на втором мониторе или окном поверх игры', 'mode.second': 'Второй экран', 'mode.overlay': 'Оверлей (1 монитор)', 'btn.overlay': 'Открыть оверлей', 'btn.overlayClose': 'Закрыть оверлей',
       'overlay.here': 'Результат и схема — в окне оверлея поверх игры.', 'log.overlay': 'Оверлей открыт: перетащи его на левую половину экрана (правую, с торговцем, программа сканирует).', 'log.noPip': 'Не удалось открыть окно поверх игры.',
-      'help.8': 'После «Начать ловлю» результат и схема откроются в маленьком окне поверх игры. Перетащи его на левую половину экрана.',
+      'help.8': 'Чтобы видеть результат поверх игры, выбери режим оверлея и нажми «Открыть оверлей». Перетащи окно на левую половину экрана.',
 
       'map.hint': 'Наведи мышку на груз на схеме, чтобы увидеть подробности. Клик назначает ему последний звук, правый клик очищает.',
       'h.level': 'Уровень звука', 'lbl.sens': 'Самый тихий звук', 'lbl.thr': 'Уверенность для показа', 'lbl.beep': 'Сигнал', 'unit.db': 'дБ',

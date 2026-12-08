@@ -7,11 +7,11 @@ Icon "${PAYLOAD}\Merchant-Viet\ui\merchant-helper.ico"
 UninstallIcon "${PAYLOAD}\Merchant-Viet\ui\merchant-helper.ico"
 SetCompressor /SOLID lzma
 
-VIProductVersion "3.3.0.1"
+VIProductVersion "3.3.0.2"
 VIAddVersionKey "ProductName" "ABI Merchant Helper Tiếng Việt"
 VIAddVersionKey "FileDescription" "Bộ cài ABI Merchant Helper Tiếng Việt"
-VIAddVersionKey "FileVersion" "3.3.0-vi.1"
-VIAddVersionKey "ProductVersion" "3.3.0-vi.1"
+VIAddVersionKey "FileVersion" "3.3.0-vi.2"
+VIAddVersionKey "ProductVersion" "3.3.0-vi.2"
 VIAddVersionKey "LegalCopyright" "GPL v3"
 
 !include "LogicLib.nsh"
@@ -42,7 +42,7 @@ Section "Cài đặt"
   SetOutPath "$INSTDIR\Merchant-Viet"
   CreateShortcut "$SMPROGRAMS\ABI Merchant Helper VI.lnk" "$INSTDIR\Merchant-Viet\abi-merchant-helper.exe" "--port 8877"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "ABI Merchant Helper Tiếng Việt"
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "3.3.0-vi.1"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "3.3.0-vi.2"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\Merchant-Viet\abi-merchant-helper.exe"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'

@@ -37,7 +37,6 @@ async function start() {
 async function startCapture() {
   beepCtx = beepCtx || new AudioContext(); // created during the click so the browser does not block the sound
   if (typeof Ocr !== 'undefined') Ocr.start().catch(() => {}); // text readers start in advance, in the background
-  if (mode === 'overlay') openOverlay(); // preserve the click gesture for the overlay
   // The local server (start.bat) provides the game-only sound and the screen capture, no browser sharing.
   // Without it: browser screen sharing and all PC sound.
   gameWs = await connectGameAudio();

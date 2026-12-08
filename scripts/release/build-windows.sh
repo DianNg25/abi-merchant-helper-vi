@@ -32,7 +32,16 @@ fi
 git -C "$source" diff --quiet HEAD -- . \
     ':(exclude)src-tauri/Cargo.toml' \
     ':(exclude)src-tauri/shell/index.html' \
-    ':(exclude)lib/daisyui/abi-theme.css'
+    ':(exclude)lib/daisyui/abi-theme.css' \
+    ':(exclude)src-tauri/src/lib.rs'
+
+window_patch="$repo/scripts/release/compact-window.patch"
+if git -C "$source" diff --quiet HEAD -- src-tauri/src/lib.rs; then
+    git -C "$source" apply "$window_patch"
+elif ! git -C "$source" diff --no-ext-diff --no-color HEAD -- src-tauri/src/lib.rs | cmp -s - "$window_patch"; then
+    printf 'Unexpected changes in %s/src-tauri/src/lib.rs\n' "$source" >&2
+    exit 1
+fi
 
 # Build only the desktop executable. It loads the localized UI from its adjacent ui directory.
 git -C "$source" show HEAD:src-tauri/Cargo.toml \

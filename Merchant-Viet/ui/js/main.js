@@ -210,7 +210,10 @@ async function openOverlay() {
 }
 
 function updateModeUi() {
-  $('btnOverlay').hidden = APP || mode !== 'overlay' || !!overlayWin;
+  const button = $('btnOverlay');
+  button.hidden = mode !== 'overlay';
+  button.dataset.i18n = overlayWin ? 'btn.overlayClose' : 'btn.overlay';
+  button.textContent = tr(button.dataset.i18n);
   $('overlayNote').hidden = !overlayWin;
 }
 
@@ -220,10 +223,12 @@ modeSelect.onchange = () => {
   mode = modeSelect.value;
   try { localStorage.setItem(MODE_KEY, JSON.stringify(mode)); } catch {}
   if (mode !== 'overlay') overlayWin?.close();
-  if (mode === 'overlay' && stream) openOverlay(); // the change itself is a click, so the window may open
   updateModeUi();
 };
-$('btnOverlay').onclick = openOverlay;
+$('btnOverlay').onclick = () => {
+  if (overlayWin) overlayWin.close();
+  else openOverlay();
+};
 const scanLeftSelect = $('scanLeft');
 scanLeftSelect.value = String(scanLeft);
 scanLeftSelect.onchange = () => {
@@ -329,7 +334,10 @@ langSelect.onchange = () => {
 if (APP) {
   document.body.classList.add('app');
   const win = window.__TAURI__.window.getCurrentWindow();
-  $('winMin').onclick = () => { if (stream) stop(); win.minimize(); };
+  $('winMin').onclick = () => {
+    overlayWin?.close();
+    win.minimize();
+  };
   $('winMax').onclick = () => win.toggleMaximize();
   $('winClose').onclick = () => { if (stream) stop(); win.close(); };
 }
